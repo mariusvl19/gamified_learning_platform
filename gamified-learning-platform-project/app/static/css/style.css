@@ -1,0 +1,92 @@
+.gaming-background {
+  background: url("../images/game-bg.png")  no-repeat center center fixed;
+  background-size: cover;
+  min-height: 100vh;
+  padding-bottom: 50px;
+}
+
+.dashboard-container {
+  background-color: rgba(0, 0, 0, 0.85);
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+  margin-top: 30px;
+  color: #fff;
+}
+
+h2 {
+  color: #ffdd57;
+}
+
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 12px;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+.card-title {
+  font-weight: bold;
+  color: #17d4fc;
+}
+
+.card-text {
+  color: #ddd;
+}
+
+.text-muted {
+  color: #aaa !important;
+}
+
+.btn {
+  border-radius: 20px;
+}
+
+.filter-buttons a {
+  margin: 0.25rem;
+}
+
+/* XP Bar Styling and Animation */
+.xp-bar-container {
+  color: #fff;
+  animation: fadeIn 1s ease-in-out;
+}
+
+.badge-text.flash {
+  animation: xpFlash 1s ease-in-out;
+  color: gold;
+  font-weight: bold;
+}
+
+@keyframes xpFlash {
+  0%   { box-shadow: 0 0 5px #fff; }
+  50%  { box-shadow: 0 0 20px #00f0ff, 0 0 40px #00f0ff; }
+  100% { box-shadow: 0 0 5px #fff; }
+}
+
+.flash-on-levelup.flash {
+  animation: xpFlash 1s ease-in-out;
+}
+
+/* Glow effect */
+.glow-btn {
+  animation: pulse-glow 2s infinite;
+  border-radius: 25px;
+  font-weight: bold;
+}
+
+@keyframes pulse-glow {
+  0% {
+    box-shadow: 0 0 5px rgba(255, 193, 7, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 193, 7, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 5px rgba(255, 193, 7, 0.4);
+  }
+}
+

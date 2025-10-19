@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block body_class %}surface-light{% endblock %}
+
+{% block content %}
+<div class="container mt-4 p-4 rounded shadow-sm" style="background-color:#ffffff; color:#1f2937; border:1px solid #e5e7eb;">
+
+  <!-- Hidden H1 for semantic structure -->
+  <h1 class="visually-hidden">{{ task.title }} – Task</h1>
+
+  <!-- Visible heading + description -->
+  <h2 class="mb-2" style="color:#0B5ED7; font-weight:700;">{{ task.title }}</h2>
+  <p class="text-muted mb-4">{{ task.description }}</p>
+
+  <form method="POST" novalidate>
+    <div class="mb-3">
+      <label id="code-label" for="code" class="form-label fw-semibold" style="color:#111827;">Your Solution:</label>
+
+      <!-- Keep textarea for AT; CodeMirror enhances it -->
+      <textarea
+        id="code"
+        name="code"
+        class="form-control"
+        rows="12"
+        placeholder="Write your code here"
+        aria-describedby="code-help"
+        aria-label="Code editor"
+        style="background:#ffffff; color:#111827; border:1px solid #cbd5e1;"
+      >{{ submitted_code or '' }}</textarea>
+
+      <!-- Ensure helper text meets contrast -->
+      <div id="code-help" class="form-text" style="color:#374151;">
+        Enter Python code. Press “Run” to preview or “Submit” to save.
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="d-flex justify-content-start mb-3 gap-2">
+      <button type="button" class="btn btn-primary px-4 action-btn" onclick="runCode()" aria-label="Run your code">▶️ Run</button>
+      <button type="submit" class="btn btn-success px-4 action-btn" aria-label="Submit your solution">✅ Submit</button>
+    </div>
+  </form>
+
+  <!-- Output panel -->
+  <div id="output"
+       class="mt-3 p-3 rounded border"
+       style="white-space: pre-wrap; min-height: 140px; background:#ffffff; color:#111827; border-color:#e5e7eb;"
+       role="region" aria-live="polite" aria-atomic="true" aria-label="Code output">
+  </div>
+</div>
+
+<!-- CodeMirror -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+
+<style>
+  /* Strong placeholder + editor/gutter colors for contrast */
+  textarea::placeholder{ color:#374151; opacity:1; }   /* slate-700 */
+
+  .CodeMirror{
+    border:1px solid #cbd5e1; border-radius:.5rem;
+    min-height:280px; font-size:.95rem;
+    background-color:#ffffff; color:#111827;
+  }
+  .CodeMirror-gutters{
+    background:#eef2f7;             /* light gutter bg for separation */
+    border-right:1px solid #cbd5e1;
+  }
+  .cm-s-default .CodeMirror-linenumber{
+    color:#374151;                   /* darker line numbers (AA on #eef2f7) */
+  }
+  .cm-s-default .cm-comment{
+    color:#334155;                   /* readable comments */
+  }
+
+  .action-btn{ min-width:120px; }
+</style>
+
+<script>
+  const cm = CodeMirror.fromTextArea(document.getElementById("code"), {
+    lineNumbers: true,
+    mode: "python",
+    theme: "default",
+    lineWrapping: true
+  });
+
+  // Accessibility: bind CM wrapper + hidden textarea to the visible label/help
+  (() => {
+    const wrap = cm.getWrapperElement();
+    wrap.setAttribute("role","region");
+    wrap.setAttribute("aria-labelledby","code-label");
+    wrap.setAttribute("aria-describedby","code-help");
+    wrap.setAttribute("tabindex","0");
+
+    const inputEl = cm.getInputField(); // CM's hidden textarea
+    inputEl.setAttribute("aria-labelledby","code-label");
+    inputEl.setAttribute("aria-describedby","code-help");
+    inputEl.setAttribute("aria-label","Code editor");
+  })();
+
+  function runCode(){
+    const code = cm.getValue();
+    const outputDiv = document.getElementById("output");
+    outputDiv.textContent = "🖥️ Simulating Code Run:\n\n" + code;
+  }
+</script>
+{% endblock %}

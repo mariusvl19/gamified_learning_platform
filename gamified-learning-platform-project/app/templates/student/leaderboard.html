@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard{% endblock %}
+{% block body_class %}gaming-background{% endblock %}
+
+{% block content %}
+<div class="container dashboard-container">
+
+  <!-- First-level heading (hidden for a11y) -->
+  <h1 class="visually-hidden">Gamified Learning Leaderboard</h1>
+
+  <!-- Visible section heading -->
+  <h2 class="text-center mb-4 text-white">🏆 Leaderboard</h2>
+
+  <div class="table-responsive">
+    <table class="table table-dark table-hover table-striped text-white rounded">
+      <thead>
+        <tr class="text-warning">
+          <th scope="col">Rank</th>
+          <th scope="col">Username</th>
+          <th scope="col">Level</th>
+          <th scope="col">XP</th>
+          <th scope="col">Badge</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+        <tr class="{% if student.id == current_user.id %}table-info{% endif %}">
+          <td>
+            {% if loop.index == 1 %}
+              🥇
+            {% elif loop.index == 2 %}
+              🥈
+            {% elif loop.index == 3 %}
+              🥉
+            {% else %}
+              {{ loop.index }}
+            {% endif %}
+          </td>
+          <td>{{ student.username }}</td>
+          <td>Level {{ student.level or 1 }}</td>
+          <td>
+            <div class="progress" style="height: 20px;">
+              <div class="progress-bar bg-success progress-bar-striped" role="progressbar"
+                   style="width: {{ student.xp if student.xp <= 100 else 100 }}%;"
+                   aria-valuenow="{{ student.xp }}" aria-valuemin="0" aria-valuemax="100">
+                {{ student.xp }} XP
+              </div>
+            </div>
+          </td>
+          <td>
+            {% if student.badge == 'Gold' %}
+              🥇 Gold
+            {% elif student.badge == 'Silver' %}
+              🥈 Silver
+            {% elif student.badge == 'Bronze' %}
+              🥉 Bronze
+            {% else %}
+              -
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center">No students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="{{ url_for('student.dashboard') }}" class="btn nav-btn">← Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base_admin.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-center admin-title">👨‍💻 Welcome, Admin!</h2>
+
+<!-- Actions (equal width) -->
+<nav aria-label="Admin actions" class="mb-4 text-center">
+  <a href="{{ url_for('admin.add_task') }}" class="btn btn-primary btn-equal me-2">➕ Add Task</a>
+  <a href="{{ url_for('admin.analytics') }}" class="btn btn-primary btn-equal">📊 Analytics</a>
+</nav>
+
+<section aria-labelledby="tasks-heading">
+  <h3 id="tasks-heading" class="mb-3 section-title">🧾 All Tasks:</h3>
+
+  <div class="table-wrap">
+    <div class="table-responsive">
+      <table class="table table-dark table-striped mb-0" aria-label="List of all tasks with difficulty, XP and actions">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Difficulty</th>
+            <th scope="col">XP</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+          <tr>
+            <th scope="row">{{ task.title }}</th>
+            <td>{{ task.difficulty }}</td>
+            <td>{{ task.xp_reward }}</td>
+            <td>
+              <a href="{{ url_for('admin.edit_task', task_id=task.id) }}"
+                 class="btn btn-sm btn-warning me-1 btn-equal-sm"
+                 aria-label="Edit {{ task.title }}">Edit</a>
+              <form method="POST"
+                    action="{{ url_for('admin.delete_task', task_id=task.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('Are you sure you want to delete this task?');">
+                <button type="submit"
+                        class="btn btn-sm btn-danger btn-equal-sm"
+                        aria-label="Delete {{ task.title }}">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="text-center mt-4">
+  <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary">🔒 Logout</a>
+</div>
+{% endblock %}

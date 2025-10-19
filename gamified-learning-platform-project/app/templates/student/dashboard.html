@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block body_class %}gaming-background{% endblock %}
+
+{% block content %}
+<div class="container dashboard-container">
+
+  <!-- Top-level page heading -->
+  <h1 class="text-center mb-4 text-white">🎮 Welcome to the Student Dashboard!</h1>
+
+  <!-- XP, Level, Badge Display -->
+  <section class="xp-bar-container mb-4 text-center" aria-labelledby="xp-heading">
+    <h2 id="xp-heading" class="visually-hidden">XP and Level</h2>
+
+    <div class="xp-label mb-2">
+      <strong>Level:</strong> {{ level }} |
+      <strong>XP:</strong> <span id="xpValue">{{ xp }}</span> |
+      <strong>Badge:</strong>
+      <span id="badgeText" class="badge-text">
+        {% if badge == 'Bronze' %}🥉{% elif badge == 'Silver' %}🥈{% elif badge == 'Gold' %}🥇{% endif %}
+        {{ badge }}
+      </span>
+    </div>
+
+    <div class="progress flash-on-levelup" style="height:25px;" aria-describedby="xp-desc">
+      <div id="xpProgress"
+           class="progress-bar progress-bar-striped progress-bar-animated bg-success"
+           role="progressbar"
+           style="width: {{ xp if xp <= 100 else 100 }}%;"
+           aria-valuenow="{{ xp }}" aria-valuemin="0" aria-valuemax="100">
+        {{ xp }} XP
+      </div>
+    </div>
+    <p id="xp-desc" class="mt-1">Progress to the next level based on total XP.</p>
+  </section>
+
+  <!-- Filter Buttons -->
+  <div class="text-center filter-buttons mb-4" role="group" aria-label="Filter tasks by difficulty">
+    <a href="{{ url_for('student.dashboard', difficulty='Easy') }}" class="btn btn-success me-1 filter-btn">🟢 Easy</a>
+    <a href="{{ url_for('student.dashboard', difficulty='Medium') }}" class="btn btn-warning me-1 filter-btn text-dark">🟡 Medium</a>
+    <a href="{{ url_for('student.dashboard', difficulty='Hard') }}" class="btn btn-danger me-1 filter-btn">🔴 Hard</a>
+    <a href="{{ url_for('student.dashboard') }}" class="btn btn-light filter-btn text-dark">All</a>
+  </div>
+
+  <!-- Task Cards -->
+  <section aria-labelledby="tasks-heading">
+    <h2 id="tasks-heading" class="visually-hidden">Tasks</h2>
+
+    <div class="row">
+      {% for task in tasks %}
+      <div class="col-md-4 mb-4">
+        <article class="card bg-dark text-white h-100 shadow-sm" aria-labelledby="task-title-{{ task.id }}">
+          <div class="card-body">
+            <h3 id="task-title-{{ task.id }}" class="card-title h5 text-white">{{ task.title }}</h3>
+            <p class="card-text">{{ task.description }}</p>
+            <p class="text-muted">
+              Difficulty:
+              {% if task.difficulty == 'Easy' %}🟢{% elif task.difficulty == 'Medium' %}🟡{% elif task.difficulty == 'Hard' %}🔴{% endif %}
+              {{ task.difficulty }} | <strong>+{{ task.xp_reward }} XP</strong>
+            </p>
+            <a href="{{ url_for('student.task_detail', task_id=task.id) }}" class="btn btn-primary w-100">
+              ▶️ Start Task
+            </a>
+          </div>
+        </article>
+      </div>
+      {% else %}
+      <p class="text-center text-white mt-4">No tasks found for this category.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<!-- XP Animation Script -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const badgeText = document.getElementById('badgeText');
+    const xpBar = document.getElementById('xpProgress');
+
+    xpBar.classList.add('flash');
+    setTimeout(() => xpBar.classList.remove('flash'), 1000);
+
+    if (badgeText && badgeText.textContent.includes('Gold')) {
+      badgeText.classList.add('flash');
+      setTimeout(() => badgeText.classList.remove('flash'), 1000);
+    }
+  });
+</script>
+{% endblock %}

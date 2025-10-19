@@ -1,0 +1,140 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Student Analytics{% endblock %}
+
+{% block content %}
+<!-- Hidden H1 to satisfy heading order -->
+<h1 class="visually-hidden">Admin – Student Analytics</h1>
+
+<h2 class="mb-4 text-center">📊 Student Analytics</h2>
+
+<!-- XP Chart -->
+<section aria-labelledby="xp-heading" class="mt-4">
+  <h3 id="xp-heading" class="mt-4">XP per Student</h3>
+  <canvas id="xpChart" class="mb-5" width="400" height="200"
+          role="img" aria-label="Bar chart showing XP per student"></canvas>
+</section>
+
+<!-- Tasks Completed Chart -->
+<section aria-labelledby="tasks-heading">
+  <h3 id="tasks-heading">Tasks Completed per Student</h3>
+  <canvas id="tasksChart" class="mb-5" width="400" height="200"
+          role="img" aria-label="Bar chart showing tasks completed per student"></canvas>
+</section>
+
+<!-- Badge Distribution Chart -->
+<section aria-labelledby="badge-heading">
+  <h3 id="badge-heading">Badge Distribution</h3>
+  <canvas id="badgeChart" class="mb-5" width="400" height="200"
+          role="img" aria-label="Doughnut chart showing distribution of badges"></canvas>
+</section>
+
+<!-- Student Stats Table -->
+<h3 id="stats-heading" class="mt-5">📋 Detailed Student Stats</h3>
+<div class="table-responsive">
+  <table class="table table-dark table-striped text-white mt-3" aria-labelledby="stats-heading">
+    <thead>
+      <tr>
+        <th scope="col">Username</th>
+        <th scope="col">XP</th>
+        <th scope="col">Badge</th>
+        <th scope="col">Tasks Completed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for student in student_data %}
+      <tr>
+        <th scope="row">{{ student.username }}</th>
+        <td>{{ student.xp }}</td>
+        <td>{{ student.badge or 'None' }}</td>
+        <td>{{ student.completed_tasks }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Chart.js via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const data = {{ student_data | tojson }};
+  const usernames = data.map(s => s.username);
+  const xpValues = data.map(s => s.xp);
+  const taskCounts = data.map(s => s.completed_tasks);
+  const badges = data.map(s => s.badge || 'None');
+  const badgeCounts = badges.reduce((acc, b) => (acc[b] = (acc[b] || 0) + 1, acc), {});
+
+  // XP Chart
+  new Chart(document.getElementById("xpChart"), {
+    type: 'bar',
+    data: {
+      labels: usernames,
+      datasets: [{
+        label: 'XP per Student',
+        data: xpValues,
+        backgroundColor: 'rgba(0, 123, 255, 0.6)'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        title: { display: true, text: 'XP Distribution', color: '#f8f9fa' },
+        legend: { labels: { color: '#f8f9fa' } }
+      },
+      scales: {
+        x: { ticks: { color: '#f8f9fa' } },
+        y: { ticks: { color: '#f8f9fa' } }
+      }
+    }
+  });
+
+  // Tasks Completed Chart
+  new Chart(document.getElementById("tasksChart"), {
+    type: 'bar',
+    data: {
+      labels: usernames,
+      datasets: [{
+        label: 'Tasks Completed',
+        data: taskCounts,
+        backgroundColor: 'rgba(40, 167, 69, 0.6)'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        title: { display: true, text: 'Tasks Completed per Student', color: '#f8f9fa' },
+        legend: { labels: { color: '#f8f9fa' } }
+      },
+      scales: {
+        x: { ticks: { color: '#f8f9fa' } },
+        y: { ticks: { color: '#f8f9fa' } }
+      }
+    }
+  });
+
+  // Badge Distribution Doughnut Chart
+  new Chart(document.getElementById("badgeChart"), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(badgeCounts),
+      datasets: [{
+        label: 'Badge Count',
+        data: Object.values(badgeCounts),
+        backgroundColor: [
+          'rgba(255, 206, 86, 0.6)',   // Gold
+          'rgba(192, 192, 192, 0.6)',  // Silver
+          'rgba(205, 127, 50, 0.6)',   // Bronze
+          'rgba(108, 117, 125, 0.6)'   // None/Gray
+        ]
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#f8f9fa' } },
+        title: { display: true, text: 'Badge Distribution', color: '#f8f9fa' }
+      }
+    }
+  });
+</script>
+{% endblock %}

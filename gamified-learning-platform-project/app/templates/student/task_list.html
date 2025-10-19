@@ -1,0 +1,14 @@
+<li class="list-group-item d-flex justify-content-between align-items-center bg-dark text-white">
+  <div>
+    <strong>{{ task.title }}</strong> –
+    {% if task.difficulty == 'Easy' %}
+      🟢 Easy
+    {% elif task.difficulty == 'Medium' %}
+      🟡 Medium
+    {% elif task.difficulty == 'Hard' %}
+      🔴 Hard
+    {% endif %}
+    ({{ task.xp }} XP)
+  </div>
+  <a href="{{ url_for('student.task_detail', task_id=task.id) }}" class="btn btn-sm btn-primary">▶️ Start Task</a>
+</li>

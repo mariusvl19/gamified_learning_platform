@@ -1,0 +1,44 @@
+{% extends 'base_admin.html' %}
+{% block title %}Edit Task{% endblock %}
+
+{% block content %}
+<!-- Hidden H1 keeps heading hierarchy valid (removes WAVE alert) -->
+<h1 class="visually-hidden">Admin – Edit Task</h1>
+
+<h2 class="mb-4 text-center">✏️ Edit Task</h2>
+
+<form method="POST" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="mb-3">
+    {{ form.title.label(class="form-label") }}
+    {{ form.title(class="form-control", placeholder="Enter task title") }}
+  </div>
+
+  <div class="mb-3">
+    {{ form.description.label(class="form-label") }}
+    {{ form.description(class="form-control", placeholder="Enter task description") }}
+  </div>
+
+  <div class="mb-3">
+    {{ form.difficulty.label(class="form-label") }}
+    {{ form.difficulty(class="form-select", aria_label="Select difficulty") }}
+  </div>
+
+  <div class="mb-3">
+    {{ form.xp_reward.label(class="form-label") }}
+    {{ form.xp_reward(class="form-control", placeholder="Enter XP reward") }}
+  </div>
+
+  <div class="mb-3">
+    {{ form.expected_output.label(class="form-label") }}
+    {{ form.expected_output(class="form-control", placeholder="Enter expected output (e.g., 8, Hello World)") }}
+  </div>
+
+  <!-- Equal-width, same-color action buttons -->
+  <div class="d-flex justify-content-center mt-4 gap-2">
+    <button type="submit" class="btn btn-secondary btn-equal">Update Task</button>
+    <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-secondary btn-equal">Cancel</a>
+  </div>
+</form>
+{% endblock %}
